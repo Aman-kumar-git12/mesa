@@ -159,6 +159,19 @@ def test_schelling_stops_when_everyone_is_happy():  # noqa: D103
     assert model.happy == len(model.agents)
 
 
+@pytest.mark.parametrize(("homophily", "expected_happy"), [(0.5, True), (0.51, False)])
+def test_schelling_homophily_threshold(homophily, expected_happy):
+    """An agent is happy when its similar-neighbor fraction meets the threshold."""
+    model = Schelling(scenario=SchellingScenario(rng=42, density=0))
+    agent = SchellingAgent(model, model.grid[2, 2], 0, homophily=homophily)
+    SchellingAgent(model, model.grid[2, 1], 0)
+    SchellingAgent(model, model.grid[2, 3], 1)
+
+    agent.assign_state()
+
+    assert agent.happy is expected_happy
+
+
 def test_schelling_pct_similar():
     """The share of similar neighbors counts all neighbors of all agents."""
     model = Schelling(scenario=SchellingScenario(rng=42, density=0))
